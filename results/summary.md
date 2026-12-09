@@ -1,10 +1,12 @@
 ## 1,000,000 vectors
 
-| Pick | Configuration | recall@10 | p95 ms | Memory MiB | Batch QPS |
+Measured on a cloud VM (Ubuntu 24.04 container, 4 vCPU Intel Xeon 2.80 GHz with AVX-512, 15 GiB RAM, FAISS 1.15.1). Sizes are serialized index storage (plus float32 rescoring store for binary), not peak process memory.
+
+| Pick | Configuration | recall@10 | p95 ms | Storage MiB | Batch QPS |
 |---|---|---:|---:|---:|---:|
 | max recall | HNSW M=64 efC=100 efSearch=512 | 0.997 | 13.21 | 4,410 | 116 |
 | balanced (fastest p95, recall >= 0.95) | HNSW-SQ8 M=32 efC=200 efSearch=32 | 0.951 | 0.81 | 1,236 | 1,791 |
-| min memory (recall >= 0.9) | HNSW-SQ8 M=32 efC=200 efSearch=16 | 0.904 | 0.57 | 1,236 | 2,862 |
+| min storage (recall >= 0.9) | HNSW-SQ8 M=32 efC=200 efSearch=16 | 0.904 | 0.57 | 1,236 | 2,862 |
 
 ## Scale
 

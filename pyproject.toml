@@ -1,7 +1,7 @@
 [project]
 name = "vector-search-at-scale"
 version = "0.1.0"
-description = "Recall, latency and memory trade-offs of FAISS HNSW, SQ8 and binary indexes on 1M real embeddings"
+description = "Recall, latency and storage trade-offs of FAISS HNSW, SQ8 and binary indexes on 1M real embeddings (measured on a 4-vCPU Xeon AVX-512 Ubuntu 24.04 cloud VM, 15 GiB RAM, FAISS 1.15.1)"
 requires-python = ">=3.12,<3.13"
 dependencies = ["faiss-cpu", "numpy", "matplotlib", "pyarrow", "huggingface-hub"]
 
