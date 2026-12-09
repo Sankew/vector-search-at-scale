@@ -1,6 +1,6 @@
 ## 1,000,000 vectors
 
-Measured on a cloud VM (Ubuntu 24.04 container, 4 vCPU Intel Xeon 2.80 GHz with AVX-512, 15 GiB RAM, FAISS 1.15.1). Sizes are serialized index storage (plus float32 rescoring store for binary), not peak process memory.
+Measured on x86_64 Linux, 4 CPUs, FAISS 1.15.1 (OPTIMIZE DD AVX2 AVX512), 1 search thread; see the README for the host. Sizes are serialized index storage (plus the float32 rescoring store for binary), not peak process memory.
 
 | Pick | Configuration | recall@10 | p95 ms | Storage MiB | Batch QPS |
 |---|---|---:|---:|---:|---:|

@@ -1,4 +1,4 @@
-"""Recall, latency and memory of FAISS HNSW, HNSW-SQ8 and binary+rescore indexes.
+"""Recall, latency and storage of FAISS HNSW, HNSW-SQ8 and binary+rescore indexes.
 
     uv run python vss.py prepare --source cohere --n 1000000
     uv run python vss.py run --scales 100000 250000 1000000
@@ -310,14 +310,14 @@ def pareto(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
     return front
 
 
-def pick(rows: list[dict], balanced_recall: float = 0.95, memory_recall: float = 0.90) -> dict:
-    """The three README rows: max recall, fastest at >= balanced_recall, smallest at >= memory_recall."""
+def pick(rows: list[dict], balanced_recall: float = 0.95, storage_recall: float = 0.90) -> dict:
+    """The three README rows: max recall, fastest at >= balanced_recall, smallest at >= storage_recall."""
     return {
         "max recall": max(rows, key=lambda r: (r["recall"], -r["p95_ms"])),
         f"balanced (fastest p95, recall >= {balanced_recall})":
             min((r for r in rows if r["recall"] >= balanced_recall), key=lambda r: r["p95_ms"], default=None),
-        f"min memory (recall >= {memory_recall})":
-            min((r for r in rows if r["recall"] >= memory_recall), key=lambda r: (r["total_mb"], r["p95_ms"]), default=None),
+        f"min storage (recall >= {storage_recall})":
+            min((r for r in rows if r["recall"] >= storage_recall), key=lambda r: (r["total_mb"], r["p95_ms"]), default=None),
     }
 
 
@@ -350,7 +350,7 @@ def report() -> None:
               "binary": ("Binary + float rescore", "#1baf7a", "^")}
     surface, ink, muted, grid = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
     for x_key, x_label, name, log in (("p95_ms", "p95 single-query latency (ms, log scale)", "recall_vs_latency", True),
-                                      ("total_mb", "memory incl. rescoring store (MiB)", "recall_vs_memory", False)):
+                                      ("total_mb", "storage incl. rescoring store (MiB)", "recall_vs_memory", False)):
         fig, ax = plt.subplots(figsize=(7.5, 4.5), dpi=150, facecolor=surface)
         ax.set_facecolor(surface)
         for kind, (title, color, marker) in styles.items():
@@ -379,7 +379,11 @@ def report() -> None:
         fig.savefig(RESULTS / f"{name}.png", facecolor=surface)
         plt.close(fig)
 
-    lines = [f"## {top:,} vectors", "", "| Pick | Configuration | recall@10 | p95 ms | Memory MiB | Batch QPS |",
+    env = json.loads((RESULTS / "env.json").read_text())
+    host = (f"Measured on {env['machine']} {env['platform'].split('-')[0]}, {env['cpu_count']} CPUs, FAISS {env['faiss']} "
+            f"({env['faiss_compile'].strip()}), {env['search_threads']} search thread; see the README for the host. "
+            "Sizes are serialized index storage (plus the float32 rescoring store for binary), not peak process memory.")
+    lines = [f"## {top:,} vectors", "", host, "", "| Pick | Configuration | recall@10 | p95 ms | Storage MiB | Batch QPS |",
              "|---|---|---:|---:|---:|---:|"]
     for title, r in pick(at_top).items():
         lines.append(f"| {title} | {label(r)} | {r['recall']:.3f} | {r['p95_ms']:.2f} | {r['total_mb']:,.0f} | "
