@@ -55,6 +55,14 @@ def test_embeddings_read_a_list_column(tmp_path):
     assert out.dtype == np.float32 and out.tolist() == [[0.5, 1.0, 2.0], [3.0, 4.0, 5.0]]
 
 
+def test_first_rows_reads_only_the_row_groups_it_needs(tmp_path):
+    path = tmp_path / "shard.parquet"
+    pq.write_table(pa.table({"emb": [[float(i), 0.5] for i in range(10)], "text": ["x"] * 10}), path, row_group_size=4)
+    whole = pq.read_table(path, columns=["emb"])
+    for rows, read in ((1, 4), (4, 4), (5, 8), (10, 10), (99, 10)):
+        assert vss.first_rows(path, rows).equals(whole.slice(0, read))
+
+
 def test_pareto_and_picks():
     assert vss.pareto([(1, 0.5), (2, 0.4), (3, 0.9), (3, 0.8)]) == [(1, 0.5), (3, 0.9)]
     rows = [

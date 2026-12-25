@@ -41,15 +41,27 @@ def embeddings(table) -> np.ndarray:
     return column.flatten().to_numpy(zero_copy_only=False).astype(np.float32).reshape(len(column), -1)
 
 
+def first_rows(path: str, rows: int, filesystem=None):
+    """The `emb` column of a parquet file's leading row groups, just enough of them to hold `rows` rows
+    (all of them if the file is shorter), so a partly used shard isn't downloaded whole."""
+    import pyarrow.parquet as pq
+
+    with pq.ParquetFile(path, filesystem=filesystem, pre_buffer=True) as file:
+        groups, held = [], 0
+        while held < rows and len(groups) < file.num_row_groups:
+            held += file.metadata.row_group(len(groups)).num_rows
+            groups.append(len(groups))
+        return file.read_row_groups(groups, columns=["emb"])
+
+
 def load_cohere(n: int, revision: str) -> np.ndarray:
     """Read only the `emb` column of the first shards, at a pinned revision, until n vectors are collected."""
-    import pyarrow.parquet as pq
     from huggingface_hub import HfFileSystem
 
     fs = HfFileSystem()
     out, filled = None, 0
     for path in sorted(fs.glob(f"datasets/{COHERE}@{revision}/{SUBSET}/*.parquet")):
-        vectors = embeddings(pq.read_table(path, columns=["emb"], filesystem=fs))
+        vectors = embeddings(first_rows(path, n - filled, fs))
         if out is None:
             out = np.empty((n, vectors.shape[1]), np.float32)
         take = min(len(vectors), n - filled)
