@@ -1,6 +1,6 @@
 # Vector search at scale
 
-[![Checks](https://github.com/Sankew/vector-search-at-scale/actions/workflows/checks.yml/badge.svg?branch=p2-benchmark)](https://github.com/Sankew/vector-search-at-scale/actions?query=branch%3Ap2-benchmark)
+[![Checks](https://github.com/Sankew/vector-search-at-scale/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Sankew/vector-search-at-scale/actions?query=branch%3Amain)
 
 This benchmark compares the recall, latency and storage requirements of three FAISS index families. It provides a repeatable experiment at 100,000, 250,000 and 1,000,000 vectors, with exact search as the reference.
 
