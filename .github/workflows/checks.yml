@@ -24,9 +24,18 @@ jobs:
       - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
         with:
           python-version: "3.12"
-      - run: uv run --locked --group dev pytest -q
-      - name: End-to-end on small synthetic data
+      - run: uv sync --locked --group dev
+      # The tests write to temporary folders, so they can share the runner with the end-to-end run.
+      - name: Tests, and end-to-end on small synthetic data, side by side
         run: |
-          uv run --locked python vss.py prepare --source synthetic --n 3000 --dim 64
-          uv run --locked python vss.py run --scales 1000 3000 --runs 1
-          uv run --locked python vss.py report
+          uv run --locked --group dev pytest -q > "$RUNNER_TEMP/tests.log" 2>&1 &
+          tests=$!
+          status=0
+          {
+            uv run --locked python vss.py prepare --source synthetic --n 3000 --dim 64 &&
+            uv run --locked python vss.py run --scales 1000 3000 --runs 1 &&
+            uv run --locked python vss.py report
+          } || status=1
+          wait "$tests" || status=1
+          cat "$RUNNER_TEMP/tests.log"
+          exit "$status"
